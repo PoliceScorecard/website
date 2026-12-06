@@ -3,12 +3,25 @@
 namespace Tests\Unit;
 
 use App\Http\Controllers\ApiController;
+use Illuminate\Filesystem\Filesystem;
 use ReflectionClass;
 use Tests\TestCase;
 
 class ApiControllerCacheTest extends TestCase
 {
-    protected $cache_paths = [];
+    protected $storage_path;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->storage_path = sys_get_temp_dir() . '/policescorecard-cache-test-' . bin2hex(random_bytes(16));
+        mkdir($this->storage_path, 0700);
+
+        // Exercise real file caching without writing to the deployed site's storage.
+        $this->app->useStoragePath($this->storage_path);
+        config(['cache.default' => 'array']);
+    }
 
     public function testLargeApiResponsesAreStoredInRawFileCache()
     {
@@ -18,13 +31,13 @@ class ApiControllerCacheTest extends TestCase
         $this->invokeApiCacheMethod('cacheResponse', [$cache_key, $response]);
 
         $path = $this->invokeApiCacheMethod('largeResponseCachePath', [$cache_key]);
-        $this->cache_paths[] = $path;
+        $this->assertStringStartsWith($this->storage_path . '/', $path);
+        $this->assertFileExists($path);
         $handle = fopen($path, 'rb');
         $expires = intval(trim(fgets($handle)));
         $response_start = fread($handle, 9);
         fclose($handle);
 
-        $this->assertFileExists($path);
         $this->assertGreaterThan(time(), $expires);
         $this->assertSame('{"data":"', $response_start);
         $this->assertSame($response, $this->invokeApiCacheMethod('getCachedResponse', [$cache_key]));
@@ -51,13 +64,13 @@ class ApiControllerCacheTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach ($this->cache_paths as $path) {
-            if (is_file($path)) {
-                unlink($path);
+        try {
+            if ($this->storage_path) {
+                (new Filesystem)->deleteDirectory($this->storage_path);
             }
+        } finally {
+            parent::tearDown();
         }
-
-        parent::tearDown();
     }
 
     protected function invokeApiCacheMethod($method, array $arguments)
