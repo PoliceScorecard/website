@@ -25,6 +25,24 @@ reviewed copy as `/usr/local/bin/deploy-php84`, with wrappers passing
 run `/usr/local/bin/deploy-php84 production --check` (or `development`). This
 check does not fetch, build, or enter maintenance.
 
+The deploy account must belong to `www-data` (start a new login session after
+adding membership). A deployment runs `sudo -v` before fetching or entering
+maintenance, then uses sudo to set application code and assets to group
+`www-data` with group read/traverse access, and to repair `storage`,
+`bootstrap/cache`, and `.env`. Application code includes `app`, `bootstrap`,
+`config`, `public`, `resources`, `routes`, and `vendor`. This handles files
+created by Git/Composer with the deploy user's group and by PHP-FPM under its
+own user. Runtime directories use mode `2770` so new children inherit the group;
+generated files use `0660`, and `.env` uses `0640`. Tracked `.gitignore` file
+modes are preserved. Permissions are repaired before building and again after
+Laravel caches are generated. The deploy account needs sudo access for these
+commands; the script may prompt for its sudo password. `--check` does not invoke
+sudo or repair permissions.
+
+Before reopening the site, the script loads Composer's autoloader as `www-data`.
+Failure retains maintenance. This checks the web user's access to autoloaded
+files such as `app/Helpers.php`; it does not replace HTTP checks after deployment.
+
 The replacement uses PHP 8.4 and Composer 2 explicitly, requires a clean checkout
 on develop/master, and accepts only fast-forward updates. It backs up `.env`
 privately, preserves it, uses lockfile installs, builds assets, and refreshes
