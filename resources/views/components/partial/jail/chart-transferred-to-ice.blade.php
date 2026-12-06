@@ -43,7 +43,7 @@ $unconvicted_jail_population = isset($scorecard['jail']['unconvicted_jail_popula
 $scorecard['jail']['unconvicted_jail_population'] : 0;
 $total_jail_population = isset($scorecard['jail']['total_jail_population']) ?
 $scorecard['jail']['total_jail_population'] : 0;
-$percent_without_conviction = ($unconvicted_jail_population / $total_jail_population) * 100;
+$percent_without_conviction = ($total_jail_population > 0) ? ($unconvicted_jail_population / $total_jail_population) * 100 : 0;
 @endphp
 
 <div class="stat-wrapper">
