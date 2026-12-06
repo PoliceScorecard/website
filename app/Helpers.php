@@ -1681,7 +1681,7 @@ if (!function_exists('generateCriminalChart')) {
             $output['datasets'][0]['data'][] = $scorecard['police_accountability']['criminal_complaints_sustained_2024'];
         }
 
-        if (isset($scorecard['police_accountability']['criminal_complaints_reported_2024']) && isset($scorecard['police_accountability']['criminal_complaints_sustained_2025'])) {
+        if (isset($scorecard['police_accountability']['criminal_complaints_reported_2025']) && isset($scorecard['police_accountability']['criminal_complaints_sustained_2025'])) {
             $output['labels'][] = '2025';
             $output['datasets'][1]['data'][] = $scorecard['police_accountability']['criminal_complaints_reported_2025'];
             $output['datasets'][0]['data'][] = $scorecard['police_accountability']['criminal_complaints_sustained_2025'];
@@ -1775,7 +1775,7 @@ if (!function_exists('generateDetentionChart')) {
             $output['datasets'][0]['data'][] = $scorecard['police_accountability']['complaints_in_detention_sustained_2024'];
         }
 
-        if (isset($scorecard['police_accountability']['complaints_in_detention_reported_2024']) && isset($scorecard['police_accountability']['complaints_in_detention_sustained_2025'])) {
+        if (isset($scorecard['police_accountability']['complaints_in_detention_reported_2025']) && isset($scorecard['police_accountability']['complaints_in_detention_sustained_2025'])) {
             $output['labels'][] = '2025';
             $output['datasets'][1]['data'][] = $scorecard['police_accountability']['complaints_in_detention_reported_2025'];
             $output['datasets'][0]['data'][] = $scorecard['police_accountability']['complaints_in_detention_sustained_2025'];
